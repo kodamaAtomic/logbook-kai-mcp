@@ -15,6 +15,16 @@ const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const UNAVAILABLE =
   "航海日誌に接続できません。航海日誌が起動していて、plugins フォルダに logbook-mcp-plugin.jar が入っているか確認してください";
 
+// 航海日誌には届いたが、正しい応答がなかったとき（プラグインの不具合など）
+function failure(msg, reason) {
+  if (!msg || typeof msg !== "object" || msg.id === undefined || msg.id === null) return null;
+  const text = "航海日誌のプラグインから正しい応答がありませんでした（" + reason + "）。航海日誌のログ（logs フォルダ）を確認してください";
+  if (msg.method === "tools/call") {
+    return { jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text }], isError: true } };
+  }
+  return { jsonrpc: "2.0", id: msg.id, error: { code: -32603, message: text } };
+}
+
 function write(msg) {
   process.stdout.write(JSON.stringify(msg) + "\n");
 }
@@ -76,7 +86,8 @@ async function handle(line) {
     throw new Error("HTTP " + res.status);
   } catch (e) {
     process.stderr.write("logbook-kai-mcp: " + e.message + "\n");
-    const r = offline(msg);
+    // 接続を断られたときだけ、航海日誌が起動していないとみなす
+    const r = e.code === "ECONNREFUSED" ? offline(msg) : failure(msg, e.message);
     if (r) write(r);
   }
 }

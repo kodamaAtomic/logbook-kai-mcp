@@ -104,3 +104,22 @@ test("壊れた行には parse error を返す", { timeout: 5000 }, async () => 
     bridge.close();
   }
 });
+
+test("航海日誌がエラーを返したときは、起動していないとは言わない", { timeout: 5000 }, async () => {
+  const fake = await fakeLogbook((msg, res) => {
+    res.writeHead(500);
+    res.end("internal");
+  });
+  const bridge = startBridge(fake.url);
+  try {
+    bridge.send({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_materials" } });
+    const call = await bridge.next();
+    assert.strictEqual(call.id, 1);
+    assert.strictEqual(call.result.isError, true);
+    assert.doesNotMatch(call.result.content[0].text, /航海日誌に接続できません/);
+    assert.match(call.result.content[0].text, /500/);
+  } finally {
+    bridge.close();
+    fake.server.close();
+  }
+});

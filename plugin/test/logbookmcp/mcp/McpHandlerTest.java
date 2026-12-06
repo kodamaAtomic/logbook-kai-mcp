@@ -166,4 +166,27 @@ class McpHandlerTest {
         assertEquals(5, invalid.get("id").asInt());
         assertEquals(-32600, handler.handle(json("[1, 2]")).get("error").get("code").asInt());
     }
+
+    @Test
+    void unexpectedErrorIsReportedAndLogged() {
+        List<Throwable> logged = new ArrayList<>();
+        handler = new McpHandler(() -> snap, ships -> {
+            throw new IllegalStateException("boom");
+        }, () -> null, (message, e) -> logged.add(e));
+        JsonNode result = call("list_expeditions", "{}");
+        assertTrue(result.get("isError").asBoolean());
+        assertEquals(McpHandler.INTERNAL_MESSAGE, text(result));
+        assertEquals("boom", logged.get(0).getMessage());
+    }
+
+    @Test
+    void changedLogbookInternalsAreReported() {
+        handler = new McpHandler(() -> snap, ships -> {
+            throw new NoSuchMethodError("logbook.internal.kancolle.Missions.getMissionCondition");
+        }, () -> null, (message, e) -> {
+        });
+        JsonNode result = call("check_expedition", "{\"fleet\": 2}");
+        assertTrue(result.get("isError").asBoolean());
+        assertEquals(McpHandler.INCOMPATIBLE_MESSAGE, text(result));
+    }
 }

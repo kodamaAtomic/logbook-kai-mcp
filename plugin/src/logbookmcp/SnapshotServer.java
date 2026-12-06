@@ -106,7 +106,8 @@ public class SnapshotServer implements StartUp {
                         throw new IllegalStateException(e);
                     }
                 }),
-                () -> Recipes.load(Recipes.dataPath(pluginJar())));
+                () -> Recipes.load(Recipes.dataPath(pluginJar())),
+                (message, e) -> LoggerHolder.get().warn("logbook-mcp: " + message, e));
     }
 
     static Path pluginJar() {

@@ -3,6 +3,7 @@ package logbookmcp.mcp;
 import static logbookmcp.tool.Json.obj;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -26,6 +27,10 @@ public final class McpHandler {
 
     public static final String BUSY_MESSAGE = "航海日誌がデータを更新中です。少し待ってから再試行してください";
 
+    public static final String INTERNAL_MESSAGE = "ツールの処理中にエラーが起きました。詳しくは航海日誌のログ（logs フォルダ）を見てください";
+
+    public static final String INCOMPATIBLE_MESSAGE = "この航海日誌の版には対応していない可能性があります。遠征のツールは航海日誌の内部の処理を使っているため、航海日誌の更新で使えなくなることがあります";
+
     private static final String INSTRUCTIONS = "航海日誌が受け取った艦これの艦隊データを読み取り専用で返す。艦隊運用・改修計画・イベント攻略の相談に使う。";
 
     /** 対応する MCP の版。先頭が最新 */
@@ -42,10 +47,19 @@ public final class McpHandler {
 
     private final Supplier<JsonNode> recipes;
 
+    /** 想定外の例外の記録先（航海日誌のログ） */
+    private final BiConsumer<String, Throwable> log;
+
     public McpHandler(Supplier<JsonNode> snapshot, MissionJudge judge, Supplier<JsonNode> recipes) {
+        this(snapshot, judge, recipes, (message, e) -> {
+        });
+    }
+
+    public McpHandler(Supplier<JsonNode> snapshot, MissionJudge judge, Supplier<JsonNode> recipes, BiConsumer<String, Throwable> log) {
         this.snapshot = snapshot;
         this.judge = judge;
         this.recipes = recipes;
+        this.log = log;
     }
 
     /** 応答を返す。通知（id のない要求）には null を返す。 */
@@ -105,6 +119,14 @@ public final class McpHandler {
             return result(id, toolResult(e.getMessage(), true));
         } catch (JsonProcessingException e) {
             return error(id, -32603, "Internal error");
+        } catch (LinkageError e) {
+            // 航海日誌の内部のクラスやメソッドが見つからない（航海日誌の更新で作りが変わった）
+            this.log.accept(tool.name() + " で航海日誌の内部の処理を呼べませんでした", e);
+            return result(id, toolResult(INCOMPATIBLE_MESSAGE, true));
+        } catch (RuntimeException e) {
+            // 応答を返さずに接続が切れると、利用者には航海日誌が止まっているように見えるので、エラーとして返す
+            this.log.accept(tool.name() + " の処理中にエラーが起きました", e);
+            return result(id, toolResult(INTERNAL_MESSAGE, true));
         }
     }
 

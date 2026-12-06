@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-/** server/tests/test_tools.py と同じケース・同じ期待値。 */
+/** 旧 Python 版の test_tools.py と同じケース・同じ期待値。 */
 class ToolsTest {
 
     private final JsonNode snap = Fixtures.snapshot();

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-/** server/tests/test_recipes.py の改修レシピ部分と同じケース。 */
+/** 旧 Python 版の test_recipes.py の改修レシピ部分と同じケース。 */
 class RecipesTest {
 
     private final JsonNode snap = Fixtures.snapshot();

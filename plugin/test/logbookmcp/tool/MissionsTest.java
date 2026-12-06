@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-/** server/tests/test_missions.py と同じケース。 */
+/** 旧 Python 版の test_missions.py と同じケース。 */
 class MissionsTest {
 
     private final JsonNode snap = Fixtures.snapshot();

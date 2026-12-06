@@ -21,7 +21,7 @@ import logbookmcp.tool.Fixtures;
 import logbookmcp.tool.Json;
 import logbookmcp.tool.Recipes;
 
-/** server/tests/test_server.py と同じケースに、MCP（JSON-RPC）の扱いを足したもの。 */
+/** 旧 Python 版の test_server.py と同じケースに、MCP（JSON-RPC）の扱いを足したもの。 */
 class McpHandlerTest {
 
     private final ObjectNode snap = (ObjectNode) Fixtures.snapshot();

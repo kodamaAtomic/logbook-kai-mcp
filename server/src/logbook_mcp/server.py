@@ -1,0 +1,89 @@
+"""航海日誌改のデータを読み取り専用で公開する MCP サーバー（stdio）。"""
+
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+
+from . import tools
+from .recipes import RecipesMissing, improvement_recipes, load_recipes
+from .snapshot import SnapshotUnavailable, fetch_snapshot, stale_note
+
+mcp = MCPServer(
+    "logbook",
+    instructions="航海日誌改が受け取った艦これの艦隊データを読み取り専用で返す。艦隊運用・改修計画・イベント攻略の相談に使う。",
+)
+READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+
+
+def run_tool(fn, *args, fetch=None, **kw) -> dict | str:
+    try:
+        snap = (fetch or fetch_snapshot)()
+        result = {"data": fn(snap, *args, **kw)}
+    except (SnapshotUnavailable, RecipesMissing) as e:
+        return str(e)
+    if note := stale_note(snap):
+        result["note"] = note
+    return result
+
+
+def _limited(fn, limit: int):
+    """一覧が Claude の文脈に収まるよう件数を絞る（艦娘700隻で約280KBになるため）。"""
+    def wrapped(snap, **kw):
+        items = fn(snap, **kw)
+        return {"total": len(items), "items": items[:limit]}
+    return wrapped
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_fleet_summary() -> dict | str:
+    """司令部Lv、艦娘・装備の保有数、第1〜4艦隊の編成と遠征状況（帰還時刻）、入渠ドック、資源をまとめて返す。最初に全体を把握するときに使う。"""
+    return run_tool(tools.fleet_summary)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def list_ships(name: str | None = None, ship_type: str | None = None, min_level: int | None = None,
+               locked_only: bool = True, sally_area: int | None = None, limit: int = 50) -> dict | str:
+    """艦娘の一覧。名前・艦種（「駆逐艦」「軽巡」など部分一致）・最低Lv・札（出撃海域番号）で絞り込める。
+    各艦の Lv、cond、HP、ステータス[現在,最大]、近代化改修値、装備（★改修値・熟練度）、補強増設、札、改装（必要Lvと改装先）を返す。
+    ステータスの現在値は装備込み。locked_only=True（既定）ではロックしている艦だけを返す。
+    Lv の高い順に最大 limit 件を返し、total に該当数を入れる。全体を見たいときは絞り込むか limit を増やす。"""
+    return run_tool(_limited(tools.list_ships, limit), name=name, ship_type=ship_type, min_level=min_level,
+                    locked_only=locked_only, sally_area=sally_area)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def list_equipment(name: str | None = None, type: str | None = None, min_improvement: int = 0,
+                   unequipped_only: bool = False, limit: int = 100) -> dict | str:
+    """所持装備を種類ごとに集計した一覧。名前・装備種別（「小口径主砲」「艦上戦闘機」など部分一致）・最低改修値・未装備のみで絞り込める。
+    総数、改修値ごとの数、主要ステータス、装備している艦を返す。名前順に最大 limit 件を返し、total に該当数を入れる。"""
+    return run_tool(_limited(tools.list_equipment, limit), name=name, type=type, min_improvement=min_improvement,
+                    unequipped_only=unequipped_only)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_materials() -> dict | str:
+    """資源8種（燃料・弾薬・鋼材・ボーキサイト・高速建造材・高速修復材・開発資材・改修資材）と、所持アイテム（改装設計図・勲章・戦闘詳報など）の数を返す。"""
+    return run_tool(tools.materials)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_air_bases() -> dict | str:
+    """基地航空隊の一覧。海域ごとの各航空隊の行動、行動半径、中隊ごとの装備（★改修値・熟練度）・機数・cond を返す。"""
+    return run_tool(tools.air_bases)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def remodel_candidates() -> dict | str:
+    """改装できるLvに達している艦娘の一覧。改装先と、必要な改装設計図・カタパルト・戦闘詳報などの必要数と所持数を返す。"""
+    return run_tool(tools.remodel_candidates)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_improvement_recipes(equipment: str) -> dict | str:
+    """装備の改修レシピ（明石の改修工廠）。装備名の部分一致かマスタIDで指定する。
+    曜日ごとの二番艦（所持しているか）、★0-5／★6-9／更新それぞれの資材・ネジ・消費装備、更新先、手持ちの改修値ごとの数を返す。
+    データは Electronic Observer のもので、手元のファイルが古い場合がある。二番艦が空のレシピはデータ元に記載がない。"""
+    return run_tool(lambda snap: improvement_recipes(snap, load_recipes(), equipment))
+
+
+def main() -> None:
+    mcp.run()

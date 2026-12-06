@@ -65,7 +65,7 @@ Windows で動作確認しています。
   "mcpServers": {
     "logbook": {
       "command": "uv",
-      "args": ["--directory", "C:\\path\\to\\logbook-mcp\\server", "run", "logbook-mcp"]
+      "args": ["--directory", "C:\\path\\to\\logbook-kai-mcp\\server", "run", "logbook-mcp"]
     }
   }
 }

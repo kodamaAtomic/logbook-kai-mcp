@@ -136,14 +136,9 @@ uv run pytest
 
 ### ライセンス
 
-logbook-kai-mcp は [MIT License](LICENSE) で公開しています（Copyright (c) 2026 kodamaAtomic）。
+* [MIT License](LICENSE)
 
-* 対象はこのリポジトリに含まれるプログラム（`plugin/` と `server/`）と文書です。
-* 商用・非商用を問わず、利用・改変・再配布ができます。再配布するときは、著作権表示と [LICENSE](LICENSE) の許諾表示を含めてください。
-* 無保証です。このソフトウェアの利用によって生じた損害について、作者は責任を負いません。
-* `uv run update-recipes` で取得する改修レシピのデータ（`server/data/`）は、このリポジトリに含まれず、このライセンスの対象外です。
+### 利用しているプロジェクト
 
-### 関連プロジェクト
-
-* [航海日誌 (logbook-kai)](https://github.com/sakura0689/logbook-kai) : このプラグインが組み込まれる本体です。MIT ライセンスで公開されています。
-* [Electronic Observer Data](https://github.com/ElectronicObserverEN/Data) : 改修レシピのデータ（`EquipmentUpgrades.json`）の取得元です。リポジトリにライセンスが明示されていないため、logbook-kai-mcp はこのデータを同梱・再配布せず、各自が `update-recipes` で取得する形にしています。
+* [航海日誌 (logbook-kai)](https://github.com/sakura0689/logbook-kai) : プラグインの組み込み先です。MIT ライセンスで公開されています。
+* [Electronic Observer Data](https://github.com/ElectronicObserverEN/Data) : 改修レシピのデータ（`EquipmentUpgrades.json`）の取得元です。ライセンスは明示されていません。

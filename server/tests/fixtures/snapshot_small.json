@@ -1,0 +1,53 @@
+{
+ "servedAt": 1765000000000, "lastPortAt": null,
+ "Basic": {"level": 120, "maxChara": 300, "maxSlotitem": 1500},
+ "StypeCollection": {"stypeMap": {"2": {"id": 2, "name": "駆逐艦"}, "3": {"id": 3, "name": "軽巡洋艦"}}},
+ "ShipMstCollection": {"shipMap": {
+   "1": {"id": 1, "name": "睦月", "stype": 2, "afterlv": 20, "aftershipid": 254},
+   "254": {"id": 254, "name": "睦月改", "stype": 2, "afterlv": 0, "aftershipid": 0},
+   "21": {"id": 21, "name": "長良", "stype": 3, "afterlv": 20, "aftershipid": 218},
+   "218": {"id": 218, "name": "長良改", "stype": 3, "afterlv": 0, "aftershipid": 0}}},
+ "ShipCollection": {"shipMap": {
+   "101": {"id": 101, "shipId": 1, "lv": 25, "exp": [30000, 100, 50], "nowhp": 13, "maxhp": 13, "cond": 49,
+           "slot": [1001, 1002, -1, -1, -1], "slotEx": -1, "kyouka": [0,0,0,0,0,0,0],
+           "karyoku": [20, 29], "raisou": [40, 59], "taiku": [10, 29], "soukou": [10, 29], "kaihi": [50, 79],
+           "taisen": [20, 49], "sakuteki": [5, 19], "lucky": [12, 49], "locked": true, "sallyArea": 1},
+   "102": {"id": 102, "shipId": 21, "lv": 30, "exp": [40000, 200, 10], "nowhp": 10, "maxhp": 26, "cond": 40,
+           "slot": [1003, 999999, -1], "slotEx": 1004, "kyouka": [0,0,0,0,0,0,0],
+           "karyoku": [30, 39], "raisou": [50, 79], "taiku": [20, 39], "soukou": [20, 39], "kaihi": [50, 89],
+           "taisen": [30, 59], "sakuteki": [10, 39], "lucky": [10, 49], "locked": true, "sallyArea": 0},
+   "103": {"id": 103, "shipId": 254, "lv": 5, "exp": [500, 100, 0], "nowhp": 16, "maxhp": 16, "cond": 49,
+           "slot": [-1, -1, -1], "slotEx": 0, "kyouka": [0,0,0,0,0,0,0],
+           "karyoku": [10, 29], "raisou": [20, 69], "taiku": [10, 39], "soukou": [10, 39], "kaihi": [40, 79],
+           "taisen": [20, 49], "sakuteki": [5, 39], "lucky": [12, 59], "locked": false, "sallyArea": 0}}},
+ "SlotitemEquiptypeCollection": {"equiptypeMap": {"1": {"id": 1, "name": "小口径主砲"}, "5": {"id": 5, "name": "魚雷"},
+   "17": {"id": 17, "name": "機関部強化"}, "47": {"id": 47, "name": "陸上攻撃機"}}},
+ "SlotitemMstCollection": {"slotitemMap": {
+   "2": {"id": 2, "name": "12.7cm連装砲", "type": [1,1,1,1,0], "houg": 2, "tyku": 2},
+   "15": {"id": 15, "name": "61cm四連装(酸素)魚雷", "type": [2,5,5,5,0], "raig": 10},
+   "87": {"id": 87, "name": "新型高温高圧缶", "type": [3,10,17,19,0], "souk": 1, "houk": 13},
+   "168": {"id": 168, "name": "九六式陸攻", "type": [21,4,47,37,0], "baku": 8, "tyku": 1, "distance": 8}}},
+ "SlotItemCollection": {"slotitemMap": {
+   "1001": {"id": 1001, "slotitemId": 2, "level": 10, "alv": null, "locked": true},
+   "1002": {"id": 1002, "slotitemId": 15, "level": 4, "alv": null, "locked": true},
+   "1003": {"id": 1003, "slotitemId": 2, "level": 0, "alv": null, "locked": false},
+   "1004": {"id": 1004, "slotitemId": 87, "level": 0, "alv": null, "locked": true},
+   "1005": {"id": 1005, "slotitemId": 2, "level": 6, "alv": null, "locked": false},
+   "1006": {"id": 1006, "slotitemId": 87, "level": 0, "alv": null, "locked": false},
+   "1007": {"id": 1007, "slotitemId": 168, "level": 0, "alv": 7, "locked": true}}},
+ "DeckPortCollection": {"deckPortMap": {
+   "1": {"id": 1, "name": "第1艦隊", "ship": [101, -1, -1, -1, -1, -1], "mission": [0, 0, 0, 0]},
+   "2": {"id": 2, "name": "第2艦隊", "ship": [102, -1, -1, -1, -1, -1], "mission": [1, 5, 1765003600000, 0]}}},
+ "MissionCollection": {"missionMap": {"5": {"id": 5, "name": "海上護衛任務"}}},
+ "NdockCollection": {"ndockMap": {
+   "1": {"id": 1, "shipId": 103, "completeTime": 1765001800000, "state": 1},
+   "2": {"id": 2, "shipId": 0, "completeTime": 0, "state": 0}}},
+ "AppCondition": {"material": {"1": {"id": 1, "value": 1000}, "2": {"id": 2, "value": 2000}, "3": {"id": 3, "value": 3000},
+   "4": {"id": 4, "value": 4000}, "5": {"id": 5, "value": 50}, "6": {"id": 6, "value": 60}, "7": {"id": 7, "value": 70}, "8": {"id": 8, "value": 8}}},
+ "UseitemCollection": {"useitemMap": {"58": {"id": 58, "count": 2}}},
+ "UseitemMstCollection": {"useitemMap": {"58": {"id": 58, "name": "改装設計図"}}},
+ "Mapinfo": {"airBase": [{"areaId": 6, "rid": 1, "name": "第一基地航空隊", "distance": {"base": 7, "bonus": 1}, "actionKind": 1,
+   "planeInfo": [{"squadronId": 1, "state": 1, "slotid": 1007, "count": 18, "maxCount": 18, "cond": 1}]}]},
+ "ShipUpgradeCollection": {"shipUpgradeMap": {"21": {"id": 218, "currentShipId": 21, "drawingCount": 1, "catapultCount": 0,
+   "reportCount": 0, "aviationMatCount": 0, "armsMatCount": 0, "techCount": 0, "boilerCount": 1}}}
+}

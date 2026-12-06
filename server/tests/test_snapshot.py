@@ -1,0 +1,67 @@
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pytest
+
+from logbook_mcp.snapshot import (
+    STALE_NOTE,
+    UNAVAILABLE_MESSAGE,
+    SnapshotUnavailable,
+    fetch_snapshot,
+    load_config_dir,
+    stale_note,
+)
+
+
+def serve(body: bytes):
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://127.0.0.1:{server.server_port}/snapshot"
+
+
+def test_fetch_unavailable():
+    with pytest.raises(SnapshotUnavailable) as e:
+        fetch_snapshot("http://127.0.0.1:1/snapshot", timeout=0.5)
+    assert str(e.value) == UNAVAILABLE_MESSAGE
+
+
+def test_fetch_ok(snap):
+    server, url = serve(json.dumps(snap).encode())
+    try:
+        assert fetch_snapshot(url)["Basic"]["level"] == 120
+    finally:
+        server.shutdown()
+
+
+def test_fetch_broken_json():
+    server, url = serve(b"not json")
+    try:
+        with pytest.raises(SnapshotUnavailable):
+            fetch_snapshot(url)
+    finally:
+        server.shutdown()
+
+
+def test_stale_note(snap):
+    assert stale_note(snap) == STALE_NOTE
+    snap["lastPortAt"] = 1
+    assert stale_note(snap) is None
+
+
+def test_load_config_dir(tmp_path):
+    (tmp_path / "logbook.bean.Basic.json").write_text('{"level":1}', encoding="utf-8")
+    (tmp_path / "logbook.bean.AppCondition.json").write_text('{"material":{}, "route":[]}', encoding="utf-8")
+    snap = load_config_dir(tmp_path)
+    assert snap["Basic"]["level"] == 1
+    assert snap["AppCondition"] == {"material": {}}
+    assert snap["lastPortAt"] is None

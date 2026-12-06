@@ -56,7 +56,7 @@ public final class Recipes {
 
     /** plugins フォルダには jar 以外を置けないので、その隣の logbook-mcp フォルダに置く。 */
     public static Path dataPath(Path pluginJar) {
-        return pluginJar.getParent().getParent().resolve("logbook-mcp").resolve("EquipmentUpgrades.json");
+        return logbookmcp.UpdateRecipes.dataPath(pluginJar);
     }
 
     public static JsonNode load(Path path) {

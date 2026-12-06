@@ -78,6 +78,6 @@ class RecipesTest {
     @Test
     void dataPathIsNextToPluginsFolder() {
         Path jar = Path.of("logbook", "plugins", "logbook-mcp-plugin.jar");
-        assertEquals(Path.of("logbook", "logbook-mcp", "EquipmentUpgrades.json"), Recipes.dataPath(jar));
+        assertEquals(Path.of("logbook", "logbook-mcp", "EquipmentUpgrades.json").toAbsolutePath(), Recipes.dataPath(jar));
     }
 }

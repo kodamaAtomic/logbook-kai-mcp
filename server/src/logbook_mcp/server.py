@@ -92,11 +92,12 @@ def remodel_candidates() -> str:
 
 
 @tool
-def get_improvement_recipes(equipment: str) -> str:
+def get_improvement_recipes(equipment: str, limit: int = 10) -> str:
     """装備の改修レシピ（明石の改修工廠）。装備名の部分一致かマスタIDで指定する。
     曜日ごとの二番艦（所持しているか）、★0-5／★6-9／更新それぞれの資材・ネジ・消費装備、更新先、手持ちの改修値ごとの数を返す。
-    データは Electronic Observer のもので、手元のファイルが古い場合がある。二番艦が空のレシピはデータ元に記載がない。"""
-    return as_text(run_tool(lambda snap: improvement_recipes(snap, load_recipes(), equipment)))
+    データは Electronic Observer のもので、手元のファイルが古い場合がある。二番艦が空のレシピはデータ元に記載がない。
+    装備 ID 順に最大 limit 件を返し、total に該当数を入れる。total が多いときは装備名をより詳しく指定する。"""
+    return as_text(run_tool(_limited(lambda snap: improvement_recipes(snap, load_recipes(), equipment), limit)))
 
 
 def main() -> None:

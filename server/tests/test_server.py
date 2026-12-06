@@ -48,3 +48,14 @@ def test_tool_result_is_compact_text_only(snap, monkeypatch):
     text = result.content[0].text
     assert "\n" not in text
     assert json.loads(text)["data"]["資源"]["燃料"] == 1000
+
+
+def test_improvement_recipes_are_limited(snap, monkeypatch):
+    from conftest import FIXTURES
+    from logbook_mcp.recipes import load_recipes
+
+    monkeypatch.setattr(server, "fetch_snapshot", lambda: snap)
+    monkeypatch.setattr(server, "load_recipes", lambda: load_recipes(FIXTURES / "recipes_small.json"))
+    data = json.loads(server.get_improvement_recipes("", limit=2))["data"]
+    assert data["total"] == 4
+    assert len(data["items"]) == 2

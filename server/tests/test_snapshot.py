@@ -1,5 +1,6 @@
 import json
 import threading
+import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -65,3 +66,17 @@ def test_load_config_dir(tmp_path):
     assert snap["Basic"]["level"] == 1
     assert snap["AppCondition"] == {"material": {}}
     assert snap["lastPortAt"] is None
+
+
+def test_fetch_ignores_proxy_settings(snap, monkeypatch):
+    # システムや環境変数のプロキシ（航海日誌改自身のプロキシなど）を経由せず直接つなぐ
+    monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:1")
+    monkeypatch.setenv("http_proxy", "http://127.0.0.1:1")
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.setattr(urllib.request, "_opener", None)  # urlopen が前のテストで作った opener を使い回さないように
+    server, url = serve(json.dumps(snap).encode())
+    try:
+        assert fetch_snapshot(url)["Basic"]["level"] == 120
+    finally:
+        server.shutdown()

@@ -189,4 +189,13 @@ class McpHandlerTest {
         assertTrue(result.get("isError").asBoolean());
         assertEquals(McpHandler.INCOMPATIBLE_MESSAGE, text(result));
     }
+
+    @Test
+    void nonObjectArgumentsAreRejected() {
+        for (String args : List.of("\"{}\"", "[1]", "3")) {
+            JsonNode r = request("tools/call", "{\"name\": \"list_ships\", \"arguments\": " + args + "}");
+            assertEquals(-32602, r.get("error").get("code").asInt(), args);
+        }
+        assertFalse(request("tools/call", "{\"name\": \"get_materials\", \"arguments\": null}").has("error"));
+    }
 }

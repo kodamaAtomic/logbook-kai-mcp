@@ -105,7 +105,11 @@ public final class McpHandler {
         if (tool == null) {
             return error(id, -32602, "Unknown tool: " + params.path("name").asText());
         }
-        JsonNode args = params.path("arguments").isObject() ? params.get("arguments") : Json.MAPPER.createObjectNode();
+        JsonNode rawArgs = params.get("arguments");
+        if (rawArgs != null && !rawArgs.isNull() && !rawArgs.isObject()) {
+            return error(id, -32602, "arguments must be an object");
+        }
+        JsonNode args = rawArgs != null && rawArgs.isObject() ? rawArgs : Json.MAPPER.createObjectNode();
         ToolRegistry.Call call = new ToolRegistry.Call(args, this.snapshot, this.judge, this.recipes);
         try {
             ObjectNode body = obj("data", tool.body().apply(call));

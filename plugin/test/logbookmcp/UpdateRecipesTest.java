@@ -73,4 +73,35 @@ class UpdateRecipesTest {
             s.stop(0);
         }
     }
+
+    @Test
+    void brokenRecipesKeepTheExistingFile(@TempDir Path tmp) throws Exception {
+        for (String body : java.util.List.of("[not json]", "[1]", "[{\"eq_id\": \"1\", \"improvement\": []}]",
+                "[{\"eq_id\": 1}]", "[{\"eq_id\": 1, \"improvement\": []},]", "[{\"eq_id\": 1, \"improvement\": []}] x")) {
+            HttpServer s = server();
+            try {
+                Path dest = tmp.resolve("r.json");
+                Files.writeString(dest, "[{\"eq_id\": 9, \"improvement\": []}]");
+                String url = serve(s, body.getBytes(StandardCharsets.UTF_8));
+                assertThrows(IOException.class, () -> UpdateRecipes.download(url, dest, 1024), body);
+                assertEquals("[{\"eq_id\": 9, \"improvement\": []}]", Files.readString(dest), body);
+            } finally {
+                s.stop(0);
+            }
+        }
+    }
+
+    @Test
+    void realisticRecipeIsAccepted(@TempDir Path tmp) throws Exception {
+        HttpServer s = server();
+        try {
+            String body = "[{\"eq_id\": 2, \"improvement\": [{\"convert\": null, \"helpers\": [{\"ship_ids\": [1, 2], \"days\": [0]}],"
+                    + " \"costs\": {\"fuel\": 10, \"p1\": {\"devmats\": 1, \"equips\": []}}}], \"note\": \"あ\\n\\\"\", \"r\": -1.5e3, \"b\": true}]";
+            Path dest = tmp.resolve("r.json");
+            UpdateRecipes.download(serve(s, body.getBytes(StandardCharsets.UTF_8)), dest, 4096);
+            assertEquals(body, Files.readString(dest));
+        } finally {
+            s.stop(0);
+        }
+    }
 }

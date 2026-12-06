@@ -36,6 +36,9 @@ function post(body) {
       { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, timeout: 60000 },
       (res) => {
         const chunks = [];
+        // 本文の途中で接続が切れたときも、止まらずにエラーとして返す
+        res.on("error", reject);
+        res.on("close", () => res.complete || reject(new Error("応答が途中で切れました")));
         res.on("data", (c) => chunks.push(c));
         res.on("end", () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString("utf8") }));
       },

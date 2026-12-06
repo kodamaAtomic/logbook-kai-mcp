@@ -123,3 +123,27 @@ test("航海日誌がエラーを返したときは、起動していないと�
     fake.server.close();
   }
 });
+
+test("応答の途中で接続が切れても、止まらずに次の要求を処理する", { timeout: 5000 }, async () => {
+  const fake = await fakeLogbook((msg, res) => {
+    if (msg.id === 1) {
+      res.writeHead(200, { "Content-Type": "application/json", "Content-Length": "100" });
+      res.write("{");
+      return setTimeout(() => res.socket.destroy(), 50);
+    }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: {} }));
+  });
+  const bridge = startBridge(fake.url);
+  try {
+    bridge.send({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_materials" } });
+    bridge.send({ jsonrpc: "2.0", id: 2, method: "ping" });
+    const first = await bridge.next();
+    assert.strictEqual(first.id, 1);
+    assert.strictEqual(first.result.isError, true);
+    assert.deepStrictEqual(await bridge.next(), { jsonrpc: "2.0", id: 2, result: {} });
+  } finally {
+    bridge.close();
+    fake.server.close();
+  }
+});

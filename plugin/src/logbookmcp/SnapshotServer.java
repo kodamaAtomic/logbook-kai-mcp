@@ -9,9 +9,11 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ConcurrentModificationException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -91,6 +93,8 @@ public class SnapshotServer implements StartUp {
         HttpServer server = HttpServer.create(new InetSocketAddress(address, port), 0);
         SnapshotServer s = new SnapshotServer(server.getAddress().getPort(), handler);
         server.createContext("/", s::handle);
+        // 要求ごとに仮想スレッドで処理する（本文を送り切らずに止まった接続があっても、ほかの要求を待たせない）
+        server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.start();
         return server;
     }
@@ -118,12 +122,18 @@ public class SnapshotServer implements StartUp {
         }
     }
 
-    /** ゲームのデータを処理するスレッドが Map を書き換えている最中だと失敗するので、数回取り直す。 */
-    private static JsonNode retry(Supplier<JsonNode> source) {
+    /**
+     * ゲームのデータを処理するスレッドが Map を書き換えている最中だと ConcurrentModificationException で失敗するので、数回取り直す。
+     * それ以外の例外は取り直しても同じなので、そのまま投げる（McpHandler がエラーとして返す）。
+     */
+    static JsonNode retry(Supplier<JsonNode> source) {
         for (int i = 1; i <= MAX_ATTEMPTS; i++) {
             try {
                 return source.get();
             } catch (RuntimeException e) {
+                if (!concurrentModification(e)) {
+                    throw e;
+                }
                 LoggerHolder.get().warn("logbook-mcp: データの読み取りに失敗しました (" + i + "/" + MAX_ATTEMPTS + ")", e);
             }
             if (i < MAX_ATTEMPTS) {
@@ -136,6 +146,16 @@ public class SnapshotServer implements StartUp {
             }
         }
         throw new McpHandler.Busy();
+    }
+
+    /** Jackson は変換中の例外を包んで投げるので、原因をたどって確かめる */
+    private static boolean concurrentModification(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof ConcurrentModificationException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static Map<String, Object> snapshot() {

@@ -127,4 +127,19 @@ class HttpTest {
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(404, r.statusCode());
     }
+
+    @Test
+    void stalledClientDoesNotBlockOthers() throws Exception {
+        try (Socket s = new Socket("127.0.0.1", this.port)) {
+            // 本文を送り切らないまま止まる
+            s.getOutputStream().write(("POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:" + this.port
+                    + "\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{").getBytes(StandardCharsets.UTF_8));
+            s.getOutputStream().flush();
+            Thread.sleep(200);
+            HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + this.port + "/mcp"))
+                    .header("Content-Type", "application/json").timeout(java.time.Duration.ofSeconds(3))
+                    .POST(HttpRequest.BodyPublishers.ofString(PING)).build();
+            assertEquals(200, this.client.send(req, HttpResponse.BodyHandlers.ofString()).statusCode());
+        }
+    }
 }

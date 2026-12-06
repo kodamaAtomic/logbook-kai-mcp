@@ -1,0 +1,55 @@
+from logbook_mcp.tools import list_equipment, list_ships
+
+
+def by_id(items):
+    return {x["id"]: x for x in items}
+
+
+def test_list_ships_default_locked_only(snap):
+    assert [s["id"] for s in list_ships(snap)] == [102, 101]
+
+
+def test_list_ships_fields(snap):
+    s = by_id(list_ships(snap))[101]
+    assert s["name"] == "睦月"
+    assert s["type"] == "駆逐艦"
+    assert s["equipment"] == ["12.7cm連装砲★10", "61cm四連装(酸素)魚雷★4"]
+    assert s["ex_slot"] is None
+    assert s["sally_area"] == 1
+    assert s["remodel"] == {"lv": 20, "to": "睦月改"}
+    assert s["stats"]["運"] == [12, 49]
+    assert s["hp"] == "13/13"
+
+
+def test_list_ships_filters(snap):
+    assert [s["id"] for s in list_ships(snap, ship_type="軽巡")] == [102]
+    assert [s["id"] for s in list_ships(snap, locked_only=False, name="睦月")] == [101, 103]
+    assert [s["id"] for s in list_ships(snap, min_level=26)] == [102]
+    assert [s["id"] for s in list_ships(snap, sally_area=1)] == [101]
+
+
+def test_unknown_ids_do_not_crash(snap):
+    s = by_id(list_ships(snap))[102]
+    assert s["equipment"] == ["12.7cm連装砲"]
+    assert s["ex_slot"] == "新型高温高圧缶"
+
+
+def test_name_match_nfkc(snap):
+    result = list_equipment(snap, name="１２．７ｃｍ")
+    assert [e["id"] for e in result] == [2]
+
+
+def test_list_equipment_aggregate(snap):
+    e = by_id(list_equipment(snap))[2]
+    assert e["total"] == 3
+    assert e["by_level"] == {"0": 1, "6": 1, "10": 1}
+    assert e["equipped_by"] == ["睦月", "長良"]
+    assert e["type"] == "小口径主砲"
+
+
+def test_list_equipment_filters(snap):
+    assert by_id(list_equipment(snap, min_improvement=5))[2]["total"] == 2
+    unequipped = by_id(list_equipment(snap, unequipped_only=True))
+    assert unequipped[2]["total"] == 1
+    assert unequipped[87]["total"] == 1
+    assert [e["id"] for e in list_equipment(snap, type="機関部")] == [87]

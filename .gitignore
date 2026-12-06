@@ -1,5 +1,6 @@
 plugin/out/
 plugin/lib/
+plugin/logs/
 mcpb/out/
 *.jar
 # 公開しない資料（設計メモなど）

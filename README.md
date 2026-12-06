@@ -52,7 +52,7 @@ Windows と航海日誌 v25.0.10 で動作確認しています。
 
 #### 1. 航海日誌にプラグインを入れる
 
-1. `logbook-mcp-plugin.jar` を用意します（後述の「ビルド方法」で作れます）。
+1. [Releases](https://github.com/kodamaAtomic/logbook-kai-mcp/releases/latest) から `logbook-mcp-plugin.jar` をダウンロードします（自分で作るときは後述の「ビルド方法」を見てください）。
 2. 航海日誌を終了します。
 3. `logbook-mcp-plugin.jar` を、航海日誌のフォルダにある `plugins` フォルダへコピーします。
 4. 航海日誌を起動し、［その他］-［設定］-［プラグインを有効にする］にチェックが入っていることを確かめます（初期設定で入っています）。入っていなければ、チェックを入れて保存し、航海日誌を再起動します。
@@ -71,7 +71,7 @@ MCP サーバーの URL は `http://127.0.0.1:8791/mcp` です（Streamable HTTP
 
 **Claude デスクトップアプリ**
 
-Claude デスクトップアプリでは、拡張機能 `logbook-kai-mcp.mcpb` を入れて使います（後述の「ビルド方法」で作れます）。`.mcpb` ファイルをダブルクリックし、［Install］を押します。または、設定の Extensions にある Advanced settings の［Install Extension…］からファイルを選びます。
+Claude デスクトップアプリでは、拡張機能 `logbook-kai-mcp.mcpb` を入れて使います。[Releases](https://github.com/kodamaAtomic/logbook-kai-mcp/releases/latest) からダウンロードしてください。`.mcpb` ファイルをダブルクリックし、［Install］を押します。または、設定の Extensions にある Advanced settings の［Install Extension…］からファイルを選びます。
 
 航海日誌より先にデスクトップアプリを起動しても構いません。そのあいだにツールを使うと、航海日誌に接続できない旨が AI に伝わります。
 

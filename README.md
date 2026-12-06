@@ -138,7 +138,7 @@ uv run pytest
 
 * [MIT License](LICENSE)
 
-### 利用しているプロジェクト
+### 謝辞
 
 * [航海日誌 (logbook-kai)](https://github.com/sakura0689/logbook-kai) : プラグインの組み込み先です。MIT ライセンスで公開されています。
 * [Electronic Observer Data](https://github.com/ElectronicObserverEN/Data) : 改修レシピのデータ（`EquipmentUpgrades.json`）の取得元です。ライセンスは明示されていません。

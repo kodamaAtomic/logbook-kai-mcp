@@ -34,7 +34,8 @@ def _ex_slot(ship: dict) -> int | None:
     return ex if ex and ex > 0 else None
 
 
-def list_ships(snap, name=None, ship_type=None, min_level=None, locked_only=True, sally_area=None) -> list[dict]:
+def list_ships(snap, name=None, ship_type=None, min_level=None, max_level=None, locked_only=True,
+               sally_area=None) -> list[dict]:
     m = build_masters(snap)
     types = match_type(ship_type, m.stype) if ship_type is not None else None
     result = []
@@ -47,6 +48,8 @@ def list_ships(snap, name=None, ship_type=None, min_level=None, locked_only=True
         if types is not None and (not mst or mst.get("stype") not in types):
             continue
         if min_level is not None and s["lv"] < min_level:
+            continue
+        if max_level is not None and s["lv"] > max_level:
             continue
         if sally_area is not None and s.get("sallyArea") != sally_area:
             continue

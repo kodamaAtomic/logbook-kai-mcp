@@ -26,6 +26,7 @@ def test_list_ships_filters(snap):
     assert [s["id"] for s in list_ships(snap, locked_only=False, name="睦月")] == [101, 103]
     assert [s["id"] for s in list_ships(snap, min_level=26)] == [102]
     assert [s["id"] for s in list_ships(snap, sally_area=1)] == [101]
+    assert [s["id"] for s in list_ships(snap, locked_only=False, max_level=25)] == [101, 103]
 
 
 def test_unknown_ids_do_not_crash(snap):

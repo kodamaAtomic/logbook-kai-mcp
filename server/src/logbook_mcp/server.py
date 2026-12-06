@@ -52,22 +52,25 @@ def get_fleet_summary() -> str:
 
 @tool
 def list_ships(name: str | None = None, ship_type: str | None = None, min_level: int | None = None,
-               locked_only: bool = True, sally_area: int | None = None, limit: int = 50) -> str:
-    """艦娘の一覧。名前・艦種（「駆逐艦」「軽巡」など部分一致）・最低Lv・札（出撃海域番号）で絞り込める。
+               max_level: int | None = None, locked_only: bool = True, sally_area: int | None = None, limit: int = 50) -> str:
+    """艦娘の一覧。名前・艦種（「駆逐艦」「軽巡」など部分一致）・Lv の範囲（min_level〜max_level）・札（出撃海域番号）で絞り込める。
     各艦の Lv、cond、HP、ステータス[現在,最大]、近代化改修値、装備（★改修値・熟練度）、補強増設、札、改装（必要Lvと改装先）を返す。
     ステータスの現在値は装備込み。locked_only=True（既定）ではロックしている艦だけを返す。
-    Lv の高い順に最大 limit 件を返し、total に該当数を入れる。全体を見たいときは絞り込むか limit を増やす。"""
-    return as_text(run_tool(_limited(tools.list_ships, limit), name=name, ship_type=ship_type, min_level=min_level,
-                    locked_only=locked_only, sally_area=sally_area))
+    Lv の高い順に最大 limit 件を返し、total に該当数を入れる。total が limit より多いときは結果が欠けているので、
+    艦種や Lv の範囲で絞り込むか limit を増やす（低 Lv の艦を探すときは max_level を使う）。"""
+    return as_text(run_tool(_limited(tools.list_ships, limit), name=name, ship_type=ship_type,
+                            min_level=min_level, max_level=max_level, locked_only=locked_only,
+                            sally_area=sally_area))
 
 
 @tool
 def list_equipment(name: str | None = None, type: str | None = None, min_improvement: int = 0,
                    unequipped_only: bool = False, limit: int = 100) -> str:
     """所持装備を種類ごとに集計した一覧。名前・装備種別（「小口径主砲」「艦上戦闘機」など部分一致）・最低改修値・未装備のみで絞り込める。
-    総数、改修値ごとの数、主要ステータス、装備している艦を返す。名前順に最大 limit 件を返し、total に該当数を入れる。"""
-    return as_text(run_tool(_limited(tools.list_equipment, limit), name=name, type=type, min_improvement=min_improvement,
-                    unequipped_only=unequipped_only))
+    総数、改修値ごとの数、主要ステータス、装備している艦を返す。名前順に最大 limit 件を返し、total に該当数を入れる。
+    total が limit より多いときは結果が欠けているので、種別や名前で絞り込むか limit を増やす。"""
+    return as_text(run_tool(_limited(tools.list_equipment, limit), name=name, type=type,
+                            min_improvement=min_improvement, unequipped_only=unequipped_only))
 
 
 @tool

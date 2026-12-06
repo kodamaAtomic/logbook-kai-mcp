@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -48,7 +49,10 @@ public class SnapshotServer implements StartUp {
 
     private static final long RETRY_WAIT_MILLIS = 50;
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    /** 提督名とコメントはどのツールも使わないので渡さない */
+    private static final Set<String> BASIC_EXCLUDED = Set.of("nickname", "comment");
 
     @Override
     public void run() {
@@ -68,7 +72,9 @@ public class SnapshotServer implements StartUp {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("servedAt", System.currentTimeMillis());
         map.put("lastPortAt", PortListener.lastPortAt);
-        map.put("Basic", Basic.get());
+        Map<String, Object> basic = MAPPER.convertValue(Basic.get(), new TypeReference<Map<String, Object>>() {});
+        basic.keySet().removeAll(BASIC_EXCLUDED);
+        map.put("Basic", basic);
         map.put("ShipCollection", ShipCollection.get());
         map.put("SlotItemCollection", SlotItemCollection.get());
         map.put("DeckPortCollection", DeckPortCollection.get());
@@ -123,7 +129,7 @@ public class SnapshotServer implements StartUp {
     private byte[] serialize() {
         for (int i = 1; i <= MAX_ATTEMPTS; i++) {
             try {
-                return this.mapper.writeValueAsBytes(snapshot());
+                return this.MAPPER.writeValueAsBytes(snapshot());
             } catch (JsonProcessingException | RuntimeException e) {
                 LoggerHolder.get().warn("logbook-mcp: スナップショットの作成に失敗しました (" + i + "/" + MAX_ATTEMPTS + ")", e);
             }

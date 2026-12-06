@@ -60,12 +60,12 @@ def serve(body: bytes):
 
 def test_update_recipes_writes_atomically(tmp_path):
     dest = tmp_path / "r.json"
-    server, url = serve(b"\xef\xbb\xbf[1]")  # BOM 付き
+    server, url = serve(b'\xef\xbb\xbf[{"eq_id": 1, "improvement": []}]')  # BOM 付き
     try:
         update_recipes.main(url, dest)
     finally:
         server.shutdown()
-    assert load_recipes(dest) == [1]
+    assert load_recipes(dest) == [{"eq_id": 1, "improvement": []}]
 
     server, url = serve(b"{}")
     try:
@@ -73,4 +73,33 @@ def test_update_recipes_writes_atomically(tmp_path):
             update_recipes.main(url, dest)
     finally:
         server.shutdown()
-    assert load_recipes(dest) == [1]
+    assert load_recipes(dest) == [{"eq_id": 1, "improvement": []}]
+
+
+@pytest.mark.parametrize("body", [
+    b'[{"improvement": []}]',              # eq_id がない
+    b'[{"eq_id": "2", "improvement": []}]',  # eq_id が数値でない
+    b'[{"eq_id": 2, "improvement": {}}]',  # improvement が配列でない
+    b'[1]',                                # 要素がオブジェクトでない
+])
+def test_update_recipes_rejects_malformed(tmp_path, body):
+    dest = tmp_path / "r.json"
+    server, url = serve(body)
+    try:
+        with pytest.raises(ValueError):
+            update_recipes.main(url, dest)
+    finally:
+        server.shutdown()
+    assert not dest.exists()
+
+
+def test_update_recipes_rejects_oversized(tmp_path, monkeypatch):
+    monkeypatch.setattr(update_recipes, "MAX_BYTES", 10)
+    dest = tmp_path / "r.json"
+    server, url = serve(b'[{"eq_id": 1, "improvement": []}]')
+    try:
+        with pytest.raises(ValueError):
+            update_recipes.main(url, dest)
+    finally:
+        server.shutdown()
+    assert not dest.exists()

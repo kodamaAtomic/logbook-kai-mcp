@@ -1,7 +1,8 @@
 [project]
 name = "logbook-mcp"
 version = "0.1.0"
-description = "航海日誌改のデータを Claude に読ませる MCP サーバー（読み取り専用）"
+description = "航海日誌 (logbook-kai) のデータを AI アシスタントから読み取り専用で参照する MCP サーバー"
+license = "MIT"
 authors = [
     { name = "kodamaAtomic", email = "198857966+kodamaAtomic@users.noreply.github.com" }
 ]
@@ -9,6 +10,9 @@ requires-python = ">=3.12"
 dependencies = [
     "mcp>=2.3.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/kodamaAtomic/logbook-kai-mcp"
 
 [project.scripts]
 logbook-mcp = "logbook_mcp.server:main"

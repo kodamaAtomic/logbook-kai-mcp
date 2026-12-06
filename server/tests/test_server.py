@@ -1,4 +1,5 @@
 import asyncio
+import json
 
 from logbook_mcp import server
 from logbook_mcp.server import mcp, run_tool
@@ -32,9 +33,18 @@ def test_tools_registered():
 
 def test_list_tools_are_limited(snap, monkeypatch):
     monkeypatch.setattr(server, "fetch_snapshot", lambda: snap)
-    ships = server.list_ships(limit=1)["data"]
+    ships = json.loads(server.list_ships(limit=1))["data"]
     assert ships["total"] == 2
     assert [s["id"] for s in ships["items"]] == [102]
-    equipment = server.list_equipment(limit=2)["data"]
+    equipment = json.loads(server.list_equipment(limit=2))["data"]
     assert equipment["total"] == 4
     assert len(equipment["items"]) == 2
+
+
+def test_tool_result_is_compact_text_only(snap, monkeypatch):
+    monkeypatch.setattr(server, "fetch_snapshot", lambda: snap)
+    result = asyncio.run(mcp.call_tool("get_materials", {}))
+    assert result.structured_content is None
+    text = result.content[0].text
+    assert "\n" not in text
+    assert json.loads(text)["data"]["資源"]["燃料"] == 1000

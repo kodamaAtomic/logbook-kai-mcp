@@ -1,9 +1,6 @@
-server/data/
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
 plugin/out/
+plugin/lib/
+mcpb/out/
 *.jar
 # 公開しない資料（設計メモなど）
 _local/

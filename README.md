@@ -9,18 +9,15 @@
 
 ### logbook-kai-mcp について
 
-logbook-kai-mcp は次の2つで構成されています。
-
-* 航海日誌のプラグイン（Java）: 航海日誌が持っているデータを、このパソコンの中からだけ読める窓口（`http://127.0.0.1:8791/snapshot`）で渡します。
-* MCP サーバー（Python）: 上のデータを読み、AI 向けのツールとして提供します。
+logbook-kai-mcp は航海日誌に入れるプラグイン（`logbook-mcp-plugin.jar`）です。プラグイン自身が MCP サーバーとして働き、`http://127.0.0.1:8791/mcp` で AI アシスタントにデータを渡します。この URL はこのパソコンの中からしか使えません。
 
 **「艦隊これくしょん ～艦これ～」サーバーに対する通信内容の改変、追加の通信等は一切行っていません。**
 
 * 航海日誌がすでに受け取ったデータを読むだけです。ゲームの操作はできません。
 * 通信の中継・書き換えは行いません（航海日誌のプロキシには手を加えません）。
-* 待ち受けは `127.0.0.1`（このパソコン自身）だけです。このツール自体が外部へ通信するのは、改修レシピを手動で更新するコマンド（`update-recipes`）を実行したときだけです。
+* 待ち受けは `127.0.0.1`（このパソコン自身）だけです。航海日誌の中で外部へ通信することはありません。外部へ通信するのは、改修レシピを取得するコマンド（`update-recipes`）を手動で実行したときだけです。
 
-ただし、AI が読んだツールの結果は、ほかの会話と同じように AI アシスタントの提供元のサーバーへ送られます。また、`uv` は初めて起動するときに、必要なパッケージを PyPI から取得します。
+ただし、AI が読んだツールの結果は、ほかの会話と同じように AI アシスタントの提供元のサーバーへ送られます。
 
 「艦隊これくしょん ～艦これ～」の運営や航海日誌 (logbook-kai) の作者とは関係のない、非公式のツールです。
 
@@ -44,19 +41,14 @@ AI から次のツールを使えます。すべて読み取り専用です。
 
 ### 動作環境
 
-* 航海日誌のプラグイン: 航海日誌 (logbook-kai) v25 以降（Java 21 版）
-* MCP サーバー: Python 3.12 以降と [uv](https://docs.astral.sh/uv/)、MCP に対応した AI アシスタント（Claude デスクトップアプリで動作確認しています）
+* 航海日誌 (logbook-kai) v25 以降（Java 21 版）
+* MCP に対応した AI アシスタント（Claude デスクトップアプリで動作確認しています）
 
-Windows で動作確認しています。
+Windows と航海日誌 v25.0.10 で動作確認しています。
+
+遠征のツール（`list_expeditions` と `check_expedition`）は、航海日誌の内部の処理を使っています。航海日誌の更新で使えなくなることがあり、そのときはその旨が AI に伝わります。
 
 ### 導入の流れ
-
-このリポジトリが用意しているのは次の2つです。
-
-* `plugin/` : 航海日誌に入れるプラグイン（`logbook-mcp-plugin.jar`）
-* `server/` : AI アシスタントから使う MCP サーバー
-
-航海日誌へのプラグインの組み込みは下の「1.」の手順で行ってください。AI アシスタントへの MCP サーバーの登録は、使っている AI アシスタントや環境によって方法が異なるため、各自の環境に合わせて行ってください（「2.」に参考例を載せています）。
 
 #### 1. 航海日誌にプラグインを入れる
 
@@ -70,41 +62,68 @@ Windows で動作確認しています。
 **ご注意ください**
 
 * `plugins` フォルダに古い `logbook-kai-proxy-plugin.jar`（v16 系向けのプロキシプラグイン）が残っている場合は、別のフォルダへ移してから「プラグインを有効にする」にチェックを入れてください。プラグインを有効にすると、このプロキシプラグインが航海日誌本体のプロキシの代わりに使われます。
-* `http://127.0.0.1:8791/snapshot` は同じパソコンで動いているほかのプログラムからも読めます（艦娘・装備・資源などのデータで、提督名とコメントは含みません）。
+* `http://127.0.0.1:8791` は同じパソコンで動いているほかのプログラムからも読めます（艦娘・装備・資源などのデータで、提督名とコメントは含みません）。
 * `plugins` フォルダには jar 以外のファイル（`readme.txt` など）を置かないでください。航海日誌が jar として読もうとして、起動時に警告が記録されます。
 
-#### 2. AI アシスタントに MCP サーバーを登録する（各自の環境で）
+#### 2. AI アシスタントに登録する
 
-`server/` フォルダで次のコマンドを実行すると、stdio で通信する MCP サーバーが起動します。この起動コマンドをお使いの AI アシスタントに「ローカル MCP サーバー」として登録してください。
+MCP サーバーの URL は `http://127.0.0.1:8791/mcp` です（Streamable HTTP、認証なし）。航海日誌が起動している間だけ使えます。登録の方法は AI アシスタントごとに異なります。以下は各ツールの公式ドキュメントに基づく例です。設定の書き方は変わることがあるので、うまくいかないときは各ツールのドキュメントを確認してください。
+
+**Claude デスクトップアプリ**
+
+Claude デスクトップアプリでは、拡張機能 `logbook-kai-mcp.mcpb` を入れて使います（後述の「ビルド方法」で作れます）。`.mcpb` ファイルをダブルクリックし、［Install］を押します。または、設定の Extensions にある Advanced settings の［Install Extension…］からファイルを選びます。
+
+航海日誌より先にデスクトップアプリを起動しても構いません。そのあいだにツールを使うと、航海日誌に接続できない旨が AI に伝わります。
+
+**Claude Code**
 
 ```
-uv --directory <このリポジトリのフォルダ>/server run logbook-mcp
+claude mcp add --transport http logbook --scope user http://127.0.0.1:8791/mcp
 ```
 
-参考として、Claude デスクトップアプリの場合は、設定ファイル（Windows では `%APPDATA%\Claude\claude_desktop_config.json`）の `mcpServers` に次のように追加し、アプリを完全に終了してから起動し直します。
+**Codex CLI**
+
+`~/.codex/config.toml` に追加します。
+
+```toml
+[mcp_servers.logbook]
+url = "http://127.0.0.1:8791/mcp"
+```
+
+**Gemini CLI**
+
+```
+gemini mcp add --transport http -s user logbook http://127.0.0.1:8791/mcp
+```
+
+または `~/.gemini/settings.json` に追加します（`url` ではなく `httpUrl` を使います）。
 
 ```json
 {
   "mcpServers": {
-    "logbook": {
-      "command": "uv",
-      "args": ["--directory", "C:\\path\\to\\logbook-kai-mcp\\server", "run", "logbook-mcp"]
-    }
+    "logbook": { "httpUrl": "http://127.0.0.1:8791/mcp" }
   }
 }
 ```
 
-* URL を入力して追加する「コネクタ」ではありません。`http://127.0.0.1:8791` はプラグインがデータを渡すための窓口で、MCP サーバーではありません。
-* パソコンに `uv` が複数ある場合は、`command` に `uv` の絶対パスを書くと確実です。
+**VS Code（GitHub Copilot）**
+
+コマンドパレットで［MCP: Add Server］を実行し、HTTP を選んで `http://127.0.0.1:8791/mcp` を入力します。
+
+**そのほかの AI アシスタント**
+
+* Streamable HTTP に対応していれば、URL `http://127.0.0.1:8791/mcp` をリモート（HTTP）の MCP サーバーとして登録します。
+* 標準入出力（stdio）のサーバーしか登録できない場合は、`.mcpb` ファイルを zip として展開し、`node <展開したフォルダ>/server/index.js` を起動コマンドとして登録します（Node.js 18 以降が必要です）。
 
 #### 3. 改修レシピを取得する
 
+`get_improvement_recipes` を使うには、改修レシピのデータが必要です。航海日誌のフォルダで次のコマンドを実行すると取得できます。
+
 ```
-cd server
-uv run update-recipes
+java -jar plugins/logbook-mcp-plugin.jar update-recipes
 ```
 
-改修レシピには [Electronic Observer](https://github.com/ElectronicObserverEN/Data) が公開しているデータ（`EquipmentUpgrades.json`）を使わせていただいています。データは `server/data/` に保存され、このリポジトリには含まれません。新しい装備が実装されたときなどに、同じコマンドで更新してください。
+改修レシピには [Electronic Observer](https://github.com/ElectronicObserverEN/Data) が公開しているデータ（`EquipmentUpgrades.json`）を使わせていただいています。データは航海日誌のフォルダの `logbook-mcp` フォルダに保存されます。新しい装備が実装されたときなどに、同じコマンドで更新してください。航海日誌を起動したままでも実行できます。
 
 ### 使い方
 
@@ -122,22 +141,23 @@ uv run update-recipes
 
 ### ビルド方法
 
-#### プラグイン
-
-JDK 21 と bash（Windows では Git Bash など）が必要です。`LOGBOOK_HOME` に `logbook-kai.jar` のあるフォルダを指定してビルドします。
+JDK 21 と bash（Windows では Git Bash など）が必要です。`LOGBOOK_HOME` に `logbook-kai.jar` のあるフォルダを指定します。
 
 ```
 LOGBOOK_HOME=/path/to/logbook-kai bash plugin/build.sh
+LOGBOOK_HOME=/path/to/logbook-kai bash mcpb/build.sh
 ```
 
-`plugin/out/logbook-mcp-plugin.jar` ができます。
+`plugin/out/logbook-mcp-plugin.jar` と `mcpb/out/logbook-kai-mcp.mcpb` ができます。
 
-#### MCP サーバーのテスト
+#### テスト
 
 ```
-cd server
-uv run pytest
+LOGBOOK_HOME=/path/to/logbook-kai bash plugin/test.sh
+node --test mcpb/server/index.test.js
 ```
+
+`plugin/test.sh` は初回に JUnit を Maven Central から取得します。
 
 ### ライセンス
 

@@ -10,7 +10,7 @@ JAR="${JAVA_HOME:+$JAVA_HOME/bin/}jar"
 
 rm -rf out
 mkdir -p out/classes
-"$JAVAC" --release 21 -proc:none -encoding UTF-8 -cp "$LOGBOOK_HOME/logbook-kai.jar" -d out/classes $(find src -name '*.java')
+"$JAVAC" -J-Duser.language=en --release 21 -proc:none -encoding UTF-8 -cp "$LOGBOOK_HOME/logbook-kai.jar" -d out/classes $(find src -name '*.java')
 cp -r resources/META-INF out/classes/
 rm out/classes/META-INF/MANIFEST.MF
 "$JAR" cfm out/logbook-mcp-plugin.jar resources/META-INF/MANIFEST.MF -C out/classes .

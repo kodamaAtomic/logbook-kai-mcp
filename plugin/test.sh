@@ -16,7 +16,11 @@ if [ ! -f "$JUNIT" ]; then
   echo "$JUNIT_SHA256  $JUNIT.tmp" | sha256sum -c --quiet
   mv "$JUNIT.tmp" "$JUNIT"
 fi
-case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SEP=";" ;; *) SEP=":" ;; esac
+case "$(uname -s)" in
+  # Git Bash は ";" 区切りのクラスパスを書き換えて壊すので、変換を止めて Windows 形式のパスを渡す
+  MINGW*|MSYS*|CYGWIN*) SEP=";"; LOGBOOK_HOME="$(cygpath -m "$LOGBOOK_HOME")"; export MSYS2_ARG_CONV_EXCL="*" ;;
+  *) SEP=":" ;;
+esac
 CP="$LOGBOOK_HOME/logbook-kai.jar"
 
 rm -rf out/test-classes

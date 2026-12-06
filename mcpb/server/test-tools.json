@@ -1,0 +1,12 @@
+{
+  "tools": [
+    {
+      "name": "get_materials",
+      "description": "テスト用",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

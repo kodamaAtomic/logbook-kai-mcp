@@ -1,0 +1,30 @@
+{
+  "manifest_version": "0.3",
+  "name": "logbook-kai-mcp",
+  "display_name": "航海日誌 MCP 連携",
+  "version": "0.2.0",
+  "description": "航海日誌が受け取った艦これの艦隊データを、読み取り専用で Claude に渡します。航海日誌に logbook-mcp-plugin.jar を入れて使います。",
+  "author": {
+    "name": "kodamaAtomic"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kodamaAtomic/logbook-kai-mcp"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

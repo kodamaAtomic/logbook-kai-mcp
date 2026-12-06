@@ -21,6 +21,6 @@ CP="$LOGBOOK_HOME/logbook-kai.jar"
 
 rm -rf out/test-classes
 mkdir -p out/test-classes
-"$JAVAC" --release 21 -proc:none -encoding UTF-8 -cp "$CP$SEP$JUNIT" -d out/test-classes $(find src test -name '*.java')
+"$JAVAC" -J-Duser.language=en --release 21 -proc:none -encoding UTF-8 -cp "$CP$SEP$JUNIT" -d out/test-classes $(find src test -name '*.java')
 "$JAVA" -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "out/test-classes$SEP$CP$SEP$JUNIT" \
   org.junit.platform.console.ConsoleLauncher execute --disable-banner --details=summary --scan-class-path out/test-classes

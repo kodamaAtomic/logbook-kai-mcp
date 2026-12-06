@@ -1,4 +1,4 @@
-from logbook_mcp.tools import list_equipment, list_ships
+from logbook_mcp.tools import air_bases, fleet_summary, list_equipment, list_ships, materials, remodel_candidates
 
 
 def by_id(items):
@@ -53,3 +53,38 @@ def test_list_equipment_filters(snap):
     assert unequipped[2]["total"] == 1
     assert unequipped[87]["total"] == 1
     assert [e["id"] for e in list_equipment(snap, type="機関部")] == [87]
+
+
+def test_materials(snap):
+    r = materials(snap)
+    assert r["資源"]["改修資材"] == 8
+    assert r["資源"]["ボーキサイト"] == 4000
+    assert r["アイテム"] == {"改装設計図": 2}
+
+
+def test_fleet_summary(snap):
+    r = fleet_summary(snap)
+    assert r["fleets"][1]["expedition"]["name"] == "海上護衛任務"
+    assert r["fleets"][0]["expedition"] is None
+    assert r["fleets"][0]["ships"][0]["name"] == "睦月"
+    assert r["docks"][0]["ship"] == "睦月改"
+    assert r["docks"][1]["ship"] is None
+    assert r["ships"] == "3/300"
+    assert r["equipment"] == "7/1500"
+    assert r["level"] == 120
+
+
+def test_air_bases(snap):
+    b = air_bases(snap)[0]
+    assert b["radius"] == 8
+    assert b["action"] == "出撃"
+    assert b["squadrons"][0]["plane"] == "九六式陸攻 熟練7"
+    assert b["squadrons"][0]["count"] == "18/18"
+
+
+def test_remodel_candidates(snap):
+    r = by_id(remodel_candidates(snap))
+    assert set(r) == {101, 102}
+    assert r[102]["to"] == "長良改"
+    assert r[102]["requires"] == {"改装設計図": {"need": 1, "have": 2}, "新型高温高圧缶": {"need": 1, "have": 2}}
+    assert r[101]["requires"] == {}

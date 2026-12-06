@@ -132,4 +132,13 @@ class ToolsTest {
         assertEquals(0, Tools.listEquipment(snap, null, "①", 0, false).size());
         assertEquals(0, Tools.listShips(snap, null, "①", null, null, true, null).size());
     }
+
+    @Test
+    void emptyAirBaseSquadronHasNoCount() {
+        com.fasterxml.jackson.databind.node.ObjectNode s = (com.fasterxml.jackson.databind.node.ObjectNode) Fixtures.snapshot();
+        s.set("Mapinfo", json("{\"airBase\": [{\"areaId\": 7, \"name\": \"第1基地航空隊\", \"actionKind\": 1, \"distance\": {\"base\": 5, \"bonus\": 0},"
+                + " \"planeInfo\": [{\"squadronId\": 1, \"state\": 0}]}]}"));
+        JsonNode sq = Tools.airBases(s).get(0).get("squadrons").get(0);
+        assertTrue(sq.get("count").isNull(), sq.toString());
+    }
 }

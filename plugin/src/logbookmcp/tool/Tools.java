@@ -282,7 +282,7 @@ public final class Tools {
             ArrayNode squadrons = Json.arr();
             b.path("planeInfo").forEach(p -> squadrons.add(obj(
                     "plane", m.equipLabel(p.path("slotid").asInt(0)),
-                    "count", p.get("count") + "/" + p.get("maxCount"),
+                    "count", p.hasNonNull("count") ? p.get("count") + "/" + p.get("maxCount") : null,
                     "cond", p.get("cond"))));
             int kind = b.path("actionKind").asInt();
             result.add(obj("area", b.get("areaId"), "name", b.get("name"),

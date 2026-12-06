@@ -7,9 +7,11 @@ import pytest
 
 from logbook_mcp.snapshot import (
     BUSY_MESSAGE,
+    OUTDATED_MESSAGE,
     STALE_NOTE,
     UNAVAILABLE_MESSAGE,
     SnapshotUnavailable,
+    fetch_mission_check,
     fetch_snapshot,
     load_config_dir,
     stale_note,
@@ -91,3 +93,37 @@ def test_fetch_busy_has_its_own_message():
     finally:
         server.shutdown()
     assert str(e.value) == BUSY_MESSAGE
+
+
+def test_fetch_mission_check_query():
+    paths = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            paths.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"{}")
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/mission-check"
+    try:
+        fetch_mission_check(url=url)
+        fetch_mission_check(ships=[1, 2], url=url)
+    finally:
+        server.shutdown()
+    assert paths == ["/mission-check", "/mission-check?ships=1,2"]
+
+
+def test_old_plugin_is_reported():
+    server, url = serve(b"not found", status=404)
+    try:
+        with pytest.raises(SnapshotUnavailable) as e:
+            fetch_snapshot(url)
+    finally:
+        server.shutdown()
+    assert str(e.value) == OUTDATED_MESSAGE

@@ -5,9 +5,9 @@ import json
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
-from . import tools
+from . import missions, tools
 from .recipes import RecipesMissing, improvement_recipes, load_recipes
-from .snapshot import SnapshotUnavailable, fetch_snapshot, stale_note
+from .snapshot import SnapshotUnavailable, fetch_mission_check, fetch_snapshot, stale_note
 
 mcp = MCPServer(
     "logbook",
@@ -29,7 +29,7 @@ def run_tool(fn, *args, fetch=None, **kw) -> dict | str:
     try:
         snap = (fetch or fetch_snapshot)()
         result = {"data": fn(snap, *args, **kw)}
-    except (SnapshotUnavailable, RecipesMissing) as e:
+    except (SnapshotUnavailable, RecipesMissing, missions.InvalidArgument) as e:
         return str(e)
     if note := stale_note(snap):
         result["note"] = note
@@ -98,6 +98,36 @@ def get_improvement_recipes(equipment: str, limit: int = 10) -> str:
     データは Electronic Observer のもので、手元のファイルが古い場合がある。二番艦が空のレシピはデータ元に記載がない。
     装備 ID 順に最大 limit 件を返し、total に該当数を入れる。total が多いときは装備名をより詳しく指定する。"""
     return as_text(run_tool(_limited(lambda snap: improvement_recipes(snap, load_recipes(), equipment), limit)))
+
+
+@tool
+def list_expeditions(name: str | None = None, limit: int = 20) -> str:
+    """遠征の一覧と成功条件。遠征 ID・表示番号（「A5」など）・名前の部分一致で絞り込める。
+    所要時間、燃料・弾薬の消費、報酬アイテム、獲得資源の目安（画面の表示段階）、サンプル編成、
+    成功条件と大成功条件（航海日誌の［遠征確認］と同じ定義）、月次遠征かどうか、達成状況を返す。
+    state（達成・未達成・未挑戦）は、ゲームで遠征画面を開いたときに取得される。null は航海日誌の起動後にまだ開いていないことを表す。
+    ID 順に最大 limit 件を返し、total に該当数を入れる。編成を考えるときは、条件を満たす艦を list_ships で探し、check_expedition で確かめる。"""
+    return as_text(run_tool(_limited(lambda snap: missions.expeditions(snap, fetch_mission_check(), name), limit)))
+
+
+@tool
+def check_expedition(ship_ids: list[int] | None = None, fleet: int | None = None, expedition: str | None = None) -> str:
+    """艦娘の編成が遠征の成功条件を満たすか、航海日誌の［遠征確認］と同じ処理で判定する。
+    ship_ids に list_ships の id を旗艦から順に指定する（艦隊を組む前の案も判定できる）か、fleet に艦隊番号（2〜4）を指定する。
+    expedition（遠征 ID・表示番号・名前の部分一致）を指定すると、その遠征の条件ごとの判定（○／×）と現在の値を返す。
+    省くと、成功条件を満たす遠征の一覧を返す。判定は航海日誌の定義によるもので、対潜値などは少なめに見積もっている。"""
+    def fn(snap):
+        if ship_ids:
+            ids = ship_ids
+        elif fleet is not None:
+            ids = missions.fleet_ship_ids(snap, fleet)
+        else:
+            raise missions.InvalidArgument("ship_ids か fleet を指定してください")
+        if len(ids) > missions.MAX_SHIPS:
+            raise missions.InvalidArgument(f"1艦隊は最大{missions.MAX_SHIPS}隻です")
+        return missions.check_fleet(snap, fetch_mission_check(ships=ids), ids, expedition)
+
+    return as_text(run_tool(fn))
 
 
 def main() -> None:

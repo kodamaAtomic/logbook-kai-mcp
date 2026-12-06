@@ -5,11 +5,13 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
@@ -94,6 +96,10 @@ public class SnapshotServer implements StartUp {
         map.put("SlotitemEquiptypeCollection", SlotitemEquiptypeCollection.get());
         map.put("SlotitemEquipShipCollection", SlotitemEquipShipCollection.get());
         map.put("EquipExslotShipCollection", EquipExslotShipCollection.get());
+        Map<String, Object> missionState = new LinkedHashMap<>();
+        missionState.put("capturedAt", MissionStateListener.capturedAt);
+        missionState.put("states", MissionStateListener.states);
+        map.put("MissionState", missionState);
         return map;
     }
 
@@ -108,11 +114,27 @@ public class SnapshotServer implements StartUp {
                 send(ex, 405, "method not allowed");
                 return;
             }
-            if (!"/snapshot".equals(ex.getRequestURI().getPath())) {
+            String path = ex.getRequestURI().getPath();
+            Callable<Object> source;
+            if ("/snapshot".equals(path)) {
+                source = SnapshotServer::snapshot;
+            } else if ("/mission-check".equals(path)) {
+                List<Integer> ships;
+                Integer mission;
+                try {
+                    Map<String, String> query = parseQuery(ex.getRequestURI().getRawQuery());
+                    ships = query.containsKey("ships") ? parseIds(query.get("ships")) : null;
+                    mission = query.containsKey("mission") ? Integer.valueOf(query.get("mission")) : null;
+                } catch (IllegalArgumentException e) {
+                    send(ex, 400, "bad request");
+                    return;
+                }
+                source = () -> MissionCheck.check(ships, mission);
+            } else {
                 send(ex, 404, "not found");
                 return;
             }
-            byte[] body = serialize();
+            byte[] body = serialize(source);
             if (body == null) {
                 send(ex, 503, "busy");
                 return;
@@ -126,11 +148,11 @@ public class SnapshotServer implements StartUp {
     }
 
     /** ゲームのデータを処理するスレッドが Map を書き換えている最中だと失敗するので、数回取り直す。 */
-    private byte[] serialize() {
+    private static byte[] serialize(Callable<Object> source) {
         for (int i = 1; i <= MAX_ATTEMPTS; i++) {
             try {
-                return this.MAPPER.writeValueAsBytes(snapshot());
-            } catch (JsonProcessingException | RuntimeException e) {
+                return MAPPER.writeValueAsBytes(source.call());
+            } catch (Exception e) {
                 LoggerHolder.get().warn("logbook-mcp: スナップショットの作成に失敗しました (" + i + "/" + MAX_ATTEMPTS + ")", e);
             }
             if (i == MAX_ATTEMPTS) {
@@ -144,6 +166,36 @@ public class SnapshotServer implements StartUp {
             }
         }
         return null;
+    }
+
+    /** ships=1,2,3&mission=5 の形だけを受け付ける（値は数字とカンマだけなので URL デコードしない） */
+    static Map<String, String> parseQuery(String rawQuery) {
+        Map<String, String> query = new LinkedHashMap<>();
+        if (rawQuery == null || rawQuery.isEmpty()) {
+            return query;
+        }
+        for (String pair : rawQuery.split("&")) {
+            int i = pair.indexOf('=');
+            if (i < 0) {
+                throw new IllegalArgumentException(pair);
+            }
+            query.put(pair.substring(0, i), pair.substring(i + 1));
+        }
+        return query;
+    }
+
+    /** 艦娘 ID のカンマ区切り。1艦隊は最大7隻 */
+    static List<Integer> parseIds(String value) {
+        List<Integer> ids = new ArrayList<>();
+        if (!value.isEmpty()) {
+            for (String s : value.split(",")) {
+                ids.add(Integer.valueOf(s));
+            }
+        }
+        if (ids.size() > 7) {
+            throw new IllegalArgumentException("too many ships");
+        }
+        return ids;
     }
 
     private static void send(HttpExchange ex, int status, String message) throws IOException {

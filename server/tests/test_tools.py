@@ -89,3 +89,9 @@ def test_remodel_candidates(snap):
     assert r[102]["to"] == "長良改"
     assert r[102]["requires"] == {"改装設計図": {"need": 1, "have": 2}, "新型高温高圧缶": {"need": 1, "have": 2}}
     assert r[101]["requires"] == {}
+
+
+def test_circled_number_is_treated_as_name(snap):
+    # 「①」は isdigit() では数字扱いだが int() にできない。名前として扱って落ちないこと
+    assert list_equipment(snap, type="①") == []
+    assert list_ships(snap, ship_type="①") == []

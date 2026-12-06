@@ -40,7 +40,7 @@ def _limited(fn, limit: int):
     """一覧が Claude の文脈に収まるよう件数を絞る（艦娘700隻で約280KBになるため）。"""
     def wrapped(snap, **kw):
         items = fn(snap, **kw)
-        return {"total": len(items), "items": items[:limit]}
+        return {"total": len(items), "items": items[:max(limit, 0)]}
     return wrapped
 
 

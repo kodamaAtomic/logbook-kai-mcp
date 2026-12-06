@@ -65,7 +65,7 @@ def equip_label(m: Masters, slotitem_id: int) -> str | None:
 
 
 def match_type(value: str | int, table: dict[int, dict]) -> set[int]:
-    if isinstance(value, int) or str(value).isdigit():
+    if isinstance(value, int) or str(value).isdecimal():
         return {int(value)}
     key = norm(value)
     return {id_ for id_, row in table.items() if key in norm(row.get("name", ""))}

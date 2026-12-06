@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from logbook_mcp.snapshot import (
+    BUSY_MESSAGE,
     STALE_NOTE,
     UNAVAILABLE_MESSAGE,
     SnapshotUnavailable,
@@ -15,10 +16,10 @@ from logbook_mcp.snapshot import (
 )
 
 
-def serve(body: bytes):
+def serve(body: bytes, status: int = 200):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            self.send_response(200)
+            self.send_response(status)
             self.end_headers()
             self.wfile.write(body)
 
@@ -80,3 +81,13 @@ def test_fetch_ignores_proxy_settings(snap, monkeypatch):
         assert fetch_snapshot(url)["Basic"]["level"] == 120
     finally:
         server.shutdown()
+
+
+def test_fetch_busy_has_its_own_message():
+    server, url = serve(b"busy", status=503)
+    try:
+        with pytest.raises(SnapshotUnavailable) as e:
+            fetch_snapshot(url)
+    finally:
+        server.shutdown()
+    assert str(e.value) == BUSY_MESSAGE

@@ -59,3 +59,9 @@ def test_improvement_recipes_are_limited(snap, monkeypatch):
     data = json.loads(server.get_improvement_recipes("", limit=2))["data"]
     assert data["total"] == 4
     assert len(data["items"]) == 2
+
+
+def test_negative_limit_returns_no_items(snap, monkeypatch):
+    monkeypatch.setattr(server, "fetch_snapshot", lambda: snap)
+    data = json.loads(server.list_ships(limit=-1))["data"]
+    assert data == {"total": 2, "items": []}

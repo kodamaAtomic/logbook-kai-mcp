@@ -46,12 +46,16 @@ public class SnapshotServer implements StartUp {
 
     private static final int MAX_ATTEMPTS = 3;
 
+    private static final long RETRY_WAIT_MILLIS = 50;
+
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Override
     public void run() {
         try {
-            HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), PORT), 0);
+            // getLoopbackAddress() は IPv6 優先の設定だと ::1 になるので 127.0.0.1 を直接指定する
+            InetAddress loopback = InetAddress.getByAddress(new byte[] { 127, 0, 0, 1 });
+            HttpServer server = HttpServer.create(new InetSocketAddress(loopback, PORT), 0);
             server.createContext("/", this::handle);
             server.start();
             LoggerHolder.get().info("logbook-mcp: 127.0.0.1:" + PORT + " で待ち受けを開始しました");
@@ -122,6 +126,15 @@ public class SnapshotServer implements StartUp {
                 return this.mapper.writeValueAsBytes(snapshot());
             } catch (JsonProcessingException | RuntimeException e) {
                 LoggerHolder.get().warn("logbook-mcp: スナップショットの作成に失敗しました (" + i + "/" + MAX_ATTEMPTS + ")", e);
+            }
+            if (i == MAX_ATTEMPTS) {
+                break;
+            }
+            try {
+                Thread.sleep(RETRY_WAIT_MILLIS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
             }
         }
         return null;

@@ -5,3 +5,5 @@ __pycache__/
 .pytest_cache/
 plugin/out/
 *.jar
+# 公開しない資料（設計メモなど）
+_local/

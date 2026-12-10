@@ -195,13 +195,13 @@ final class ToolRegistry {
                     "資源8種（燃料・弾薬・鋼材・ボーキサイト・高速建造材・高速修復材・開発資材・改修資材）と、所持アイテム（改装設計図・勲章・戦闘詳報など）の数を返す。",
                     schema(), c -> Tools.materials(c.snap())),
             new Tool("get_quests", """
-                    任務の一覧。既定では受けている任務（遂行中と達成）だけを返す。accepted_only=false で受けていない任務（未受領）も返す。
-                    name で名前の部分一致か任務の番号で絞り込める。任務の番号、名前、説明（達成条件）、種類（デイリー・ウィークリーなど）、
+                    任務の一覧。name を省くと受けている任務（遂行中と達成）だけを返す。name（名前の部分一致か任務の番号）を指定すると、
+                    受けていない任務（未受領）も含めて探す。accepted_only で受けている任務に限るかどうかを明示できる。任務の番号、名前、説明（達成条件）、種類（デイリー・ウィークリーなど）、
                     状態、ゲームが示す進捗（50%以上・80%以上）、期限、報酬の資源を返す。
                     内容はゲームで任務画面を開いたときのもので、そのあとの戦闘や遠征による進捗の変化は反映されない。
                     受けていない任務は、任務画面で表示されたことのあるものだけが含まれる。""",
-                    schema(prop("name", "string", null), prop("accepted_only", "boolean", true)),
-                    c -> Tools.quests(c.snap(), c.str("name"), c.bool("accepted_only", true))),
+                    schema(prop("name", "string", null), prop("accepted_only", "boolean", null)),
+                    c -> Tools.quests(c.snap(), c.str("name"), c.bool("accepted_only", c.str("name") == null))),
             new Tool("get_air_bases", "基地航空隊の一覧。海域ごとの各航空隊の行動、行動半径、中隊ごとの装備（★改修値・熟練度）・機数・cond を返す。",
                     schema(), c -> Tools.airBases(c.snap())),
             new Tool("remodel_candidates", "改装できるLvに達している艦娘の一覧。改装先と、必要な改装設計図・カタパルト・戦闘詳報などの必要数と所持数を返す。",

@@ -198,4 +198,11 @@ class McpHandlerTest {
         }
         assertFalse(request("tools/call", "{\"name\": \"get_materials\", \"arguments\": null}").has("error"));
     }
+
+    @Test
+    void questNameSearchIncludesUnaccepted() {
+        assertEquals(402, data("get_quests", "{\"name\": \"遠征\"}").get(0).get("no").asInt());
+        assertEquals(0, data("get_quests", "{\"name\": \"遠征\", \"accepted_only\": true}").size());
+        assertEquals(2, data("get_quests", "{}").size());
+    }
 }

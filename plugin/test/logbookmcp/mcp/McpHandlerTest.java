@@ -60,7 +60,7 @@ class McpHandlerTest {
             assertEquals("object", t.get("inputSchema").get("type").asText());
         });
         assertEquals(new TreeSet<>(List.of("get_fleet_summary", "list_ships", "list_equipment", "get_materials", "get_air_bases",
-                "remodel_candidates", "get_improvement_recipes", "list_expeditions", "check_expedition")), names);
+                "remodel_candidates", "get_improvement_recipes", "list_expeditions", "check_expedition", "get_quests")), names);
         assertEquals(tools, McpHandler.toolsList().get("tools"));
     }
 

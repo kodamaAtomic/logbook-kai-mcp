@@ -21,7 +21,7 @@ public final class McpHandler {
 
     public static final String SERVER_NAME = "logbook-kai-mcp";
 
-    public static final String VERSION = "0.2.0";
+    public static final String VERSION = "0.3.0";
 
     public static final String STALE_NOTE = "前回終了時のデータです。ゲームを開くと最新になります";
 

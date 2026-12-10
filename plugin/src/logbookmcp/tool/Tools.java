@@ -33,6 +33,16 @@ public final class Tools {
     private static final Map<Integer, String> MATERIAL_NAMES = Map.of(1, "燃料", 2, "弾薬", 3, "鋼材", 4, "ボーキサイト",
             5, "高速建造材", 6, "高速修復材", 7, "開発資材", 8, "改修資材");
 
+    /** api_type。5 はクォータリーとイヤリーをまとめたもの（どちらかは期限で分かる） */
+    private static final Map<Integer, String> QUEST_TYPES = Map.of(1, "デイリー", 2, "ウィークリー", 3, "マンスリー", 4, "単発", 5, "クォータリー・イヤリー");
+
+    private static final Map<Integer, String> QUEST_STATES = Map.of(2, "遂行中", 3, "達成");
+
+    private static final Map<Integer, String> QUEST_PROGRESS = Map.of(1, "50%以上", 2, "80%以上");
+
+    /** 任務の期限は日本時間（航海日誌の AppQuestCollection と同じ） */
+    private static final DateTimeFormatter QUEST_EXPIRE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.of("Asia/Tokyo"));
+
     private static final Map<Integer, String> AIR_BASE_ACTIONS = Map.of(0, "待機", 1, "出撃", 2, "防空", 3, "退避", 4, "休息");
 
     /** ShipUpgrade の項目 → 表示名と所持数の出どころ。航海日誌の ShortageShipItem と同じ対応 */
@@ -234,6 +244,33 @@ public final class Tools {
             }
         });
         return obj("資源", resources(snap), "アイテム", items);
+    }
+
+    /** 受けている任務（遂行中・達成）。航海日誌がまだ消していない期限切れの任務は除く */
+    public static ArrayNode quests(JsonNode snap) {
+        Instant now = Instant.ofEpochMilli(snap.path("servedAt").asLong());
+        ArrayNode result = Json.arr();
+        new TreeMap<>(Json.intKeys(snap.path("AppQuestCollection").path("quest"))).values().forEach(q -> {
+            JsonNode x = q.path("quest");
+            String expire = q.path("expire").asText(null);
+            if (!q.path("active").asBoolean() || expire != null && !Instant.from(QUEST_EXPIRE.parse(expire)).isAfter(now)) {
+                return;
+            }
+            ObjectNode rewards = Json.MAPPER.createObjectNode();
+            JsonNode mat = x.path("getMaterial");
+            for (int i = 0; i < Math.min(mat.size(), 4); i++) {
+                if (mat.get(i).asInt() != 0) {
+                    rewards.set(MATERIAL_NAMES.get(i + 1), mat.get(i));
+                }
+            }
+            int type = x.path("type").asInt();
+            result.add(obj("no", x.get("no"), "title", x.get("title"), "detail", x.get("detail"),
+                    "type", QUEST_TYPES.getOrDefault(type, String.valueOf(type)),
+                    "state", QUEST_STATES.get(x.path("state").asInt()),
+                    "progress", QUEST_PROGRESS.get(x.path("progressFlag").asInt()),
+                    "expire", expire, "rewards", rewards));
+        });
+        return result;
     }
 
     public static ObjectNode fleetSummary(JsonNode snap) {

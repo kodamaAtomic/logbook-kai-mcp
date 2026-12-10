@@ -594,5 +594,97 @@
       "5": 2,
       "104": 1
     }
+  },
+  "AppQuestCollection": {
+    "quest": {
+      "210": {
+        "no": 210,
+        "quest": {
+          "no": 210,
+          "category": 2,
+          "type": 1,
+          "state": 2,
+          "title": "敵艦隊を10回邀撃せよ！",
+          "detail": "敵艦隊を10回邀撃せよ！の説明",
+          "getMaterial": [
+            100,
+            0,
+            200,
+            0
+          ],
+          "bonusFlag": 1,
+          "progressFlag": 2,
+          "invalidFlag": 0
+        },
+        "expire": "2025-12-06 05:00:00",
+        "active": true
+      },
+      "214": {
+        "no": 214,
+        "quest": {
+          "no": 214,
+          "category": 2,
+          "type": 2,
+          "state": 2,
+          "title": "あ号作戦",
+          "detail": "あ号作戦の説明",
+          "getMaterial": [
+            100,
+            0,
+            200,
+            0
+          ],
+          "bonusFlag": 1,
+          "progressFlag": 1,
+          "invalidFlag": 0
+        },
+        "expire": "2025-12-08 05:00:00",
+        "active": true
+      },
+      "303": {
+        "no": 303,
+        "quest": {
+          "no": 303,
+          "category": 2,
+          "type": 1,
+          "state": 3,
+          "title": "「演習」で練度向上！",
+          "detail": "「演習」で練度向上！の説明",
+          "getMaterial": [
+            100,
+            0,
+            200,
+            0
+          ],
+          "bonusFlag": 1,
+          "progressFlag": 0,
+          "invalidFlag": 0
+        },
+        "expire": "2025-12-07 05:00:00",
+        "active": true
+      },
+      "402": {
+        "no": 402,
+        "quest": {
+          "no": 402,
+          "category": 2,
+          "type": 1,
+          "state": 1,
+          "title": "「遠征」を３回成功させよう！",
+          "detail": "「遠征」を３回成功させよう！の説明",
+          "getMaterial": [
+            100,
+            0,
+            200,
+            0
+          ],
+          "bonusFlag": 1,
+          "progressFlag": 0,
+          "invalidFlag": 0
+        },
+        "expire": "2025-12-07 05:00:00",
+        "active": false
+      }
+    }
   }
 }

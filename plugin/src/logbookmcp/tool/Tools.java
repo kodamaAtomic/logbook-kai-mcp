@@ -36,7 +36,7 @@ public final class Tools {
     /** api_type。5 はクォータリーとイヤリーをまとめたもの（どちらかは期限で分かる） */
     private static final Map<Integer, String> QUEST_TYPES = Map.of(1, "デイリー", 2, "ウィークリー", 3, "マンスリー", 4, "単発", 5, "クォータリー・イヤリー");
 
-    private static final Map<Integer, String> QUEST_STATES = Map.of(2, "遂行中", 3, "達成");
+    private static final Map<Integer, String> QUEST_STATES = Map.of(1, "未受領", 2, "遂行中", 3, "達成");
 
     private static final Map<Integer, String> QUEST_PROGRESS = Map.of(1, "50%以上", 2, "80%以上");
 
@@ -246,14 +246,21 @@ public final class Tools {
         return obj("資源", resources(snap), "アイテム", items);
     }
 
-    /** 受けている任務（遂行中・達成）。航海日誌がまだ消していない期限切れの任務は除く */
-    public static ArrayNode quests(JsonNode snap) {
+    /**
+     * 任務の一覧。acceptedOnly なら受けている任務（遂行中・達成）だけ。name は名前の部分一致か任務の番号。
+     * 航海日誌がまだ消していない期限切れの任務は除く。
+     */
+    public static ArrayNode quests(JsonNode snap, String name, boolean acceptedOnly) {
+        String query = name != null ? Masters.norm(name).strip() : "";
         Instant now = Instant.ofEpochMilli(snap.path("servedAt").asLong());
         ArrayNode result = Json.arr();
         new TreeMap<>(Json.intKeys(snap.path("AppQuestCollection").path("quest"))).values().forEach(q -> {
             JsonNode x = q.path("quest");
             String expire = q.path("expire").asText(null);
-            if (!q.path("active").asBoolean() || expire != null && !Instant.from(QUEST_EXPIRE.parse(expire)).isAfter(now)) {
+            if (acceptedOnly && !q.path("active").asBoolean() || expire != null && !Instant.from(QUEST_EXPIRE.parse(expire)).isAfter(now)) {
+                return;
+            }
+            if (!query.isEmpty() && !query.equals(x.path("no").asText()) && !Masters.norm(x.path("title").asText()).contains(query)) {
                 return;
             }
             ObjectNode rewards = Json.MAPPER.createObjectNode();

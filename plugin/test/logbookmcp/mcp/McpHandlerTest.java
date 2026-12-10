@@ -60,7 +60,7 @@ class McpHandlerTest {
             assertEquals("object", t.get("inputSchema").get("type").asText());
         });
         assertEquals(new TreeSet<>(List.of("get_fleet_summary", "list_ships", "list_equipment", "get_materials", "get_air_bases",
-                "remodel_candidates", "get_improvement_recipes", "list_expeditions", "check_expedition")), names);
+                "remodel_candidates", "get_improvement_recipes", "list_expeditions", "check_expedition", "get_quests")), names);
         assertEquals(tools, McpHandler.toolsList().get("tools"));
     }
 
@@ -197,5 +197,12 @@ class McpHandlerTest {
             assertEquals(-32602, r.get("error").get("code").asInt(), args);
         }
         assertFalse(request("tools/call", "{\"name\": \"get_materials\", \"arguments\": null}").has("error"));
+    }
+
+    @Test
+    void questNameSearchIncludesUnaccepted() {
+        assertEquals(402, data("get_quests", "{\"name\": \"遠征\"}").get(0).get("no").asInt());
+        assertEquals(0, data("get_quests", "{\"name\": \"遠征\", \"accepted_only\": true}").size());
+        assertEquals(2, data("get_quests", "{}").size());
     }
 }

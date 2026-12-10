@@ -22,6 +22,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import logbook.bean.AppCondition;
+import logbook.bean.AppQuestCollection;
 import logbook.bean.Basic;
 import logbook.bean.DeckPortCollection;
 import logbook.bean.EquipExslotShipCollection;
@@ -184,6 +185,7 @@ public class SnapshotServer implements StartUp {
         map.put("SlotitemEquiptypeCollection", SlotitemEquiptypeCollection.get());
         map.put("SlotitemEquipShipCollection", SlotitemEquipShipCollection.get());
         map.put("EquipExslotShipCollection", EquipExslotShipCollection.get());
+        map.put("AppQuestCollection", AppQuestCollection.get());
         Map<String, Object> missionState = new LinkedHashMap<>();
         missionState.put("capturedAt", MissionStateListener.capturedAt);
         missionState.put("states", MissionStateListener.states);
